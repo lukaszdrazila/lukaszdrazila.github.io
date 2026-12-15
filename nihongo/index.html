@@ -215,13 +215,7 @@ if(reviewGroup!==null){const p=available.filter(x=>x.group===reviewGroup),d=p.fi
 if(state.placement)state.placement=false;
 const focus=available.filter(x=>groups[x.group].stage===stage),older=available.filter(x=>groups[x.group].stage<stage),previousKnown=available.filter(x=>groups[x.group].stage>stage&&st(x).attempts>0),nextStage=available.filter(x=>groups[x.group].stage===stage+1),p=readiness(stage);
 const problem=older.filter(x=>due(x)&&!mastered(x)),olderDue=older.filter(due),travel=previousKnown.filter(due),basicProbe=older.filter(x=>groups[x.group].stage===0&&!st(x).attempts),advanced=state.resumed&&stage===2?older.filter(x=>groups[x.group].stage===1&&!st(x).attempts):[];
-const preview=Math.min(.36,.07+.33*p.score),q=Math.random();let pool=[];
-if(q<preview&&nextStage.length){const d=nextStage.filter(due),f=nextStage.filter(x=>!st(x).attempts);pool=d.length?d:f.length?f:nextStage}
-else if(q<preview+.12&&travel.length)pool=travel;
-else if(q<preview+.34&&problem.length)pool=problem;
-else if(q<preview+.39&&olderDue.length)pool=olderDue;
-else if(q<preview+.42&&advanced.length)pool=advanced;
-else if(q<preview+.45&&basicProbe.length)pool=basicProbe;
+const preview=Math.min(.36,.07+.33*p.score);const nextDue=nextStage.filter(due),nextFresh=nextStage.filter(x=>!st(x).attempts),options=[{pool:nextDue.length?nextDue:nextFresh.length?nextFresh:nextStage,w:preview*100},{pool:travel,w:12},{pool:problem,w:18},{pool:olderDue.filter(x=>!problem.includes(x)),w:5},{pool:advanced,w:8},{pool:basicProbe,w:4}].filter(o=>o.pool.length);const other=options.reduce((n,o)=>n+o.w,0);options.push({pool:null,w:Math.max(45,100-other)});let ticket=Math.random()*options.reduce((n,o)=>n+o.w,0),pool=[];for(const o of options){ticket-=o.w;if(ticket<=0){pool=o.pool||[];break}}
 if(!pool.length){const d=focus.filter(due),f=focus.filter(x=>!st(x).attempts),u=focus.filter(x=>!mastered(x));if(d.length&&(Math.random()<.77||!f.length))pool=d;else if(f.length)pool=f;else if(u.length)pool=u;else pool=focus}
 if(!pool.length)pool=available;return pick(pool)}
 function direction(x){const v=st(x);if(!reversible(x))return 0;if(!v.dirTry[0]&&!v.dirTry[1]){if((v.mask&3)===1)return 1;if((v.mask&3)===2)return 0;return Math.random()<.5?0:1}if(!v.dirTry[0])return 0;if(!v.dirTry[1])return 1;const a=v.dirStreak[0],b=v.dirStreak[1];if(a!==b&&Math.random()<.72)return a<b?0:1;return v.lastDir===0?1:0}
